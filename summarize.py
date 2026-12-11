@@ -9,10 +9,11 @@ for f in pathlib.Path(sys.argv[1]).glob("*-*.txt"):
         if m := LINE.match(line):
             T[m[1]][f.stem.split("-")[1]].append(float(m[2].replace(",", "")))
 med = statistics.median
-print("| Benchmark | base ns | #167430 ns | #167435 ns | #167430 | #167435 | noise (base2) |")
-print("|---|---:|---:|---:|---:|---:|---:|")
-key = lambda b: (int(re.match(r"u(\d+)", b)[1]), b)
-for b in sorted(T, key=key):
+V = ["hwdiv", "twostep", "onestep", "again"]
+print("| Benchmark | base ns | #167430 | two-step | one-step | one-step ns | one- vs two-step | noise |")
+print("|---|---:|---:|---:|---:|---:|---:|---:|")
+for b in sorted(T, key=lambda b: (int(re.match(r"u(\d+)", b)[1]), b)):
     m = {v: med(x) for v, x in T[b].items()}
-    print(f"| `{b}` | {m['base']:,.1f} | {m['hwdiv']:,.1f} | {m['newton']:,.1f} | "
-          f"{m['base'] / m['hwdiv']:.2f}x | {m['base'] / m['newton']:.2f}x | {m['base'] / m['base2']:.2f}x |")
+    s = {v: f"{m['base'] / m[v]:.2f}x" for v in V}
+    print(f"| `{b}` | {m['base']:,.1f} | {s['hwdiv']} | {s['twostep']} | {s['onestep']} | "
+          f"{m['onestep']:,.1f} | {m['twostep'] / m['onestep']:.2f}x | {s['again']} |")
